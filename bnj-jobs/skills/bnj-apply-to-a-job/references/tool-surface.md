@@ -1,6 +1,6 @@
 # BNJ tool surface
 
-The 26 tools exposed by the Brave New Jobs MCP server for Claude, grouped by
+The 23 tools exposed by the Brave New Jobs MCP server for Claude, grouped by
 what they are for. Read-only tools are safe to call freely. `submit_application`
 is the one irreversible step. Every tool requires the candidate to be signed in
 to BNJ through the connector.
@@ -45,7 +45,6 @@ Accepted uploads: pdf, doc, docx. Max 5 MB, max 5 files per kind per candidate.
 | `list_my_cover_letters` | yes | Lists the candidate's uploaded cover letters (up to 5). |
 | `get_cover_letter_upload_link` | yes | Returns the browser page where the candidate uploads a cover letter. |
 | `select_cover_letter_for_application` | no | Pins an uploaded cover letter to the application. |
-| `set_cover_letter_text` | no | Attaches an inline cover letter, before or after the draft is opened. Replaces earlier text. |
 
 ## Building the application
 
@@ -55,9 +54,7 @@ Accepted uploads: pdf, doc, docx. Max 5 MB, max 5 files per kind per candidate.
 | `answer_screening` | no | Records the answer to the current screening question and returns the next one. |
 | `prefill_answers` | no | Records several answers at once, drawn from the CV. Get the candidate's agreement first. |
 | `process_cv` | no | Renders the CV alongside the still-unanswered questions. Records nothing. |
-| `set_inference_preference` | no | Sets whether the CV may be used to suggest screening answers. |
-| `set_expected_salary` | no | Sets the expected salary (defaults: EUR, per year). |
-| `update_application` | no | Sets any of `expected_salary`, `notice_period_days` (0 = immediately, 91 = more than 3 months), `cover_letter_text`, `allow_inference` in one call. Use it for any field it covers. |
+| `update_application` | no | Sets any of `expected_salary`, `notice_period_days` (0 = immediately, 91 = more than 3 months), `cover_letter_text` (inline cover letter, before or after the draft is opened; replaces earlier text), `allow_inference` (whether the CV may suggest screening answers) in one call. Expected salary defaults to EUR, per year. |
 | `acknowledge_legal_documents` | no | Records which mandatory documents the candidate accepted. A second call replaces the first. |
 | `submit_application` | no, irreversible | Files the application. Requires `confirmed: true`. |
 | `my_applications` | yes | Lists the candidate's own applications and their status. |

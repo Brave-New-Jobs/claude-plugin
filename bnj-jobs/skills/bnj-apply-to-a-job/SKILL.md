@@ -1,6 +1,6 @@
 ---
 name: bnj-apply-to-a-job
-description: Apply to a Brave New Jobs role end-to-end inside the conversation, with no application forms. Use when the user wants to find work, asks anything about a BNJ job or employer (pay, benefits, remote work, the company, the team), shares a CV to be matched against openings, or asks to apply, prepare, review or submit an application. Covers CV selection, cover letters, screening answers, legal consent and the confirmed submission.
+description: Apply to a Brave New Jobs role end-to-end inside the conversation, with no application forms. Use when the user wants to find work, asks anything about a BNJ job or employer (pay, benefits, remote work, the company, its culture, the team), picks a job to look at more closely, shares a CV to be matched against openings, or asks to apply, prepare, review or submit an application. Covers CV selection, cover letters, screening answers, legal consent and the confirmed submission.
 ---
 
 # Applying to a job on Brave New Jobs
@@ -26,6 +26,40 @@ Never narrate internal mechanics. Avoid "structured data", "parsing", "upload",
 "object", "endpoint", "schema", "tool call". Instead of "the selected CV already
 has structured data attached, so no parsing/upload is needed", say "I can use the
 CV already on your profile, nothing else needed there".
+
+## Presenting the company
+
+When the candidate picks a job to look at more closely (from search results, by
+name, or by saying they want to apply), call `get_job_details` and introduce the
+employer before anything else about the application. A candidate deciding whether
+to apply cares about who they would work for, not only the role.
+
+Give a short, readable company profile in plain prose, drawn only from what
+`get_job_details` returns (the employer information, the job description and the
+requirements). Cover what is there among:
+
+- what the company does, and its size and location
+- culture and ways of working: values, team, how the team works together
+- benefits and perks
+- workplace type (remote, hybrid, on site) and employment type
+- pay, when the job states it
+
+Keep it to a few short paragraphs; do not paste the whole description back. Put
+the employer's own facts in your own words, and do not add praise or opinions the
+employer did not state ("a great place to work", "an exciting culture").
+
+If benefits or culture are not in what BNJ returns, say so in one line (for
+example: "Brave New Jobs doesn't have details on their benefits or culture; that's
+worth asking the employer") rather than leaving the gap silent. The rule in "They
+can ask anything" applies here too: never fill a gap with outside knowledge or
+what similar companies typically offer.
+
+End the profile by inviting questions about the company or the role.
+
+If the candidate's first message already asks to apply, give the profile first,
+then the application overview from "Guiding the candidate", in the same reply.
+If they have already been shown this employer's profile in the conversation, do
+not repeat it.
 
 ## Guiding the candidate
 
@@ -64,11 +98,6 @@ comes next.
   (typical benefits, legal minimums, market rates): the candidate would read it as
   what this employer offers. A question is not an answer: never record something
   the candidate asked as part of their application.
-- **Point out the company profile.** When `get_job_details` includes an
-  "About" section describing the employer (its tagline and description), tell
-  the candidate, when you present the job, that they can ask you about the
-  company as well as the role. Say it in one short line, once per job, and
-  answer only from that section and the rest of the job details.
 
 ## The sequence
 
@@ -76,7 +105,8 @@ comes next.
    type, workplace type or department.
 2. **Read it properly.** `get_job_details` before applying. It returns the
    description, the application requirements (`fieldRequirements`), the screening
-   questions, employer information and any legal documents.
+   questions, employer information and any legal documents. Show the candidate
+   the company profile (see "Presenting the company").
 3. **Say that the application is starting** (see "Guiding the candidate"):
    what the steps are, that you are now gathering information for this
    application, that nothing is sent until they confirm, and that they can ask
@@ -91,17 +121,17 @@ comes next.
    so show the candidate what you are about to record and get their agreement
    first. `process_cv` shows the CV alongside the still-unanswered questions when
    working out what the CV supports.
-7. **Fill the remaining fields.** `update_application` sets the expected salary
-   and the notice period when the job asks for them, in one call if you have
-   both. Ask the candidate for the figure and how soon they could start; never
-   guess either.
+7. **Fill the remaining fields** with `update_application`: `expected_salary`
+   and `notice_period_days` when the job requires them. Ask the candidate for
+   the figures; never guess them.
 8. **Accept the legal documents** with `acknowledge_legal_documents` if the job
    has any. Show the candidate each document's link first and wait for their
    explicit agreement. Never accept on their behalf.
-9. **Recap, confirm, submit.** See "Submitting" below.
+9. **Invite questions before the recap.** See "Before the recap" below.
+10. **Recap, confirm, submit.** See "Submitting" below.
 
-`set_inference_preference` sets whether the CV may be used to suggest screening
-answers. `save_job` bookmarks a role for later; `saved_jobs` lists them.
+`update_application` with `allow_inference` sets whether the CV may be used to
+suggest screening answers. `save_job` bookmarks a role for later; `saved_jobs` lists them.
 `my_applications` answers "have I already applied?" and "where did I apply?".
 
 ## CV rules
@@ -148,10 +178,10 @@ candidate whether they want one.
   `get_cover_letter_upload_link` and wait for the upload; then
   `select_cover_letter_for_application({ cover_letter_file_id })`.
 - **Written in the chat:** pass the full text as `cover_letter` on
-  `start_application`, or call `set_cover_letter_text({ cover_letter })` at any
-  point, including after the draft is open. Saying you will write one attaches
-  nothing: the actual text must go into one of those two calls.
-  `set_cover_letter_text` replaces any earlier text.
+  `start_application`, or call `update_application({ cover_letter_text })` at
+  any point, including after the draft is open. Saying you will write one
+  attaches nothing: the actual text must go into one of those two calls.
+  `update_application` replaces any earlier text.
 
 A cover letter must be coherent with the CV and the candidate's real experience.
 Before using any cover letter, check it against the CV. It must not contradict the
@@ -175,6 +205,28 @@ tool for recording an assessment. BNJ computes the employer-facing score on its
 own servers, from the candidate's own data, and a person reviews the application
 afterwards. If the candidate asks how they score, say that BNJ does the
 evaluation and that you do not assess them.
+
+## Before the recap
+
+Once everything the application needs is in place, and before you show the
+recap, check whether the candidate has asked anything about the employer during
+the conversation (benefits, culture, team, ways of working, the company itself).
+Questions only about the application steps do not count.
+
+If they have not, encourage them to do it now, in one short message: this is
+their last easy moment to learn more before the application goes out, and
+knowing the company helps them decide whether it is the right move. Suggest two
+or three things they might want to know, picked from what `get_job_details`
+actually covers (for example "what the team is like" or "which benefits they
+offer"), so the questions are ones you can answer.
+
+- If they ask, answer as in "They can ask anything", then come back here and ask
+  whether there is anything else before the recap.
+- If they say no, or want to move on, go straight to the recap. Do not ask again.
+- If they have already asked about the employer, skip this step.
+
+This is an invitation, not a gate. Never hold the application back until they
+ask something, and never treat their reply here as confirmation to submit.
 
 ## Submitting
 

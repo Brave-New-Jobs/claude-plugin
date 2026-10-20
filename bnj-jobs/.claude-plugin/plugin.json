@@ -1,7 +1,7 @@
 {
   "name": "bnj-jobs",
   "displayName": "Brave New Jobs",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Find and apply to Brave New Jobs roles in conversation: the BNJ candidate connector plus the skill that walks through a complete, confirmed application.",
   "author": {
     "name": "Brave New Jobs",
