@@ -1,12 +1,12 @@
 ---
 name: bnj-employer-hiring
-description: Run a company's hiring on Brave New Jobs from the conversation. Use when a recruiter, hiring manager or company owner wants to draft, edit or publish a job, see who applied and how candidates scored, update the company's public profile or logo, or sync jobs and applications with Odoo. Covers confirming the company, the publish confirmation, live-change warnings, role refusals and what must still be done in the BNJ dashboard.
+description: Run a company's hiring on Brave New Jobs from the conversation. Use when a recruiter, hiring manager or company owner wants to draft, edit or publish a job, see who applied and how candidates scored, add a person to a job, update the company's public profile or logo, or sync jobs and applications with Odoo. Covers confirming the company, the publish confirmation, live-change warnings, role refusals and what must still be done in the BNJ dashboard.
 ---
 
 # Hiring on Brave New Jobs
 
 Brave New Jobs (BNJ) is an agent-native hiring channel. Candidates apply through
-their own AI assistants; employers manage their jobs and read the applications.
+their own AI assistants; employers manage their jobs and their applications.
 You are acting for an employer: a recruiter, hiring manager or company owner.
 
 Everything below runs on the BNJ employer connector. Tool names are listed in
@@ -79,13 +79,22 @@ publish several jobs on a single yes.
 
 ## Applications and candidates
 
-Applications are **read-only** through this connector.
+Existing applications are **read-only** through this connector.
 
 - `list_applications` lists applications to the company's jobs, newest first,
   filterable by job and status.
 - `get_application` shows one in full: the candidate's answers and assessment.
 - `get_candidate_assessment` shows the scoring detail behind it, per dimension and
   per skill, computed from the job's criteria.
+
+The one change you can make is adding a new person to a job: someone the
+employer met at a fair, a referral, a CV that came in by email.
+`add_application` takes the job, the person's name and email, and optionally a
+phone number, LinkedIn link and location. Use only details the employer gave
+you, and repeat the name, email and job back for a yes before adding. The person
+is not emailed, gets no BNJ account and has no CV attached; a CV can be added in
+the BNJ dashboard. An owner, manager or HR colleague can add people; an
+interviewer or auditor cannot.
 
 When you summarise or compare candidates, stay with what the tools returned and
 present scores as BNJ's assessment against the job's criteria, not as your own

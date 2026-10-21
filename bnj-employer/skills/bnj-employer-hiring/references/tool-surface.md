@@ -1,6 +1,6 @@
 # BNJ employer tool surface
 
-The 18 tools exposed by the Brave New Jobs employer connector, grouped by what
+The 19 tools exposed by the Brave New Jobs employer connector, grouped by what
 they are for. Every tool acts for the one company the connection is signed in to;
 none takes a company as input. Read-only tools are safe to call freely.
 `publish_job` with `confirmed: true` is the one irreversible step.
@@ -22,13 +22,14 @@ none takes a company as input. Read-only tools are safe to call freely.
 | `update_job` | Change the fields passed. Live at once if the job is published. | Yes |
 | `publish_job` | Without `confirmed`: returns the public content to show. With `confirmed: true`: publishes. | Yes, irreversible |
 
-## Applications (read-only)
+## Applications
 
 | Tool | What it does | Changes anything? |
 |---|---|---|
 | `list_applications` | Applications to the company's jobs, newest first; filter by job or status. | No |
 | `get_application` | One application in full: answers and assessment. | No |
 | `get_candidate_assessment` | Per-dimension and per-skill scores from the job's criteria. | No |
+| `add_application` | Add a new person to a job by name and email. Owner, manager or HR. Confirm the details first. | Yes |
 
 ## Company profile (owner only)
 
