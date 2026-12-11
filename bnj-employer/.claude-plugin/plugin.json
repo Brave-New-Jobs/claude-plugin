@@ -1,7 +1,7 @@
 {
   "name": "bnj-employer",
   "displayName": "Brave New Jobs for Employers",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "description": "Run your Brave New Jobs hiring in conversation: the BNJ employer connector plus the skill for drafting and publishing jobs, reviewing applications, keeping the company profile current and syncing with Odoo.",
   "author": {
     "name": "Brave New Jobs",

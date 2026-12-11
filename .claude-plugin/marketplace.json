@@ -12,7 +12,7 @@
       "source": "./bnj-jobs",
       "displayName": "Brave New Jobs",
       "description": "Find and apply to Brave New Jobs roles in conversation: the BNJ candidate connector plus the skill that walks through a complete, confirmed application.",
-      "version": "1.2.0",
+      "version": "1.4.0",
       "author": {
         "name": "Brave New Jobs",
         "url": "https://www.bravenewjobs.com"
@@ -33,7 +33,7 @@
       "source": "./bnj-employer",
       "displayName": "Brave New Jobs for Employers",
       "description": "Run your Brave New Jobs hiring in conversation: the BNJ employer connector plus the skill for drafting and publishing jobs, reviewing applications, keeping the company profile current and syncing with Odoo.",
-      "version": "1.2.0",
+      "version": "1.4.0",
       "author": {
         "name": "Brave New Jobs",
         "url": "https://www.bravenewjobs.com"

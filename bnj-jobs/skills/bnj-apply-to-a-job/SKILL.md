@@ -1,19 +1,21 @@
 ---
 name: bnj-apply-to-a-job
-description: Apply to a Brave New Jobs role end-to-end inside the conversation, with no application forms. Use when the user wants to find work, asks anything about a BNJ job or employer (pay, benefits, remote work, the company, its culture, the team), picks a job to look at more closely, shares a CV to be matched against openings, or asks to apply, prepare, review or submit an application. Covers CV selection, cover letters, screening answers, legal consent and the confirmed submission.
+description: Apply to a Brave New Jobs role end-to-end inside the conversation. Use when the user wants to find work, asks anything about a BNJ job or employer (pay, benefits, remote work, the company, its culture, the team), picks a job to look at more closely, shares a CV to be matched against openings, or asks to apply, prepare, review or submit an application. Covers CV selection, cover letters, screening answers, legal consent and the confirmed submission, plus external jobs from other job boards, which are applied for through a link.
 ---
 
 # Applying to a job on Brave New Jobs
 
 Brave New Jobs (BNJ) is an agent-native hiring channel. Candidates apply through
-conversation: no application forms, no CAPTCHAs. The application itself is assembled from
-what the candidate provides — their CV, their answers to the employer's screening
-questions, and their cover letter. BNJ evaluates the match on its own servers.
-Employers value these applications precisely because they are not keyword-padded
-form submissions.
+conversation. The application itself is assembled from what the candidate
+provides — their CV, their answers to the employer's screening questions, and
+their cover letter. BNJ evaluates the match on its own servers.
 
 The conversation is how the application gets built. It is not itself stored,
 quoted or summarised into the application, and you have no tool for doing so.
+
+Search results can also include **external jobs**: listings published on other
+job boards. They are applied for on the job's own application page, through a
+link, not in the conversation. See "External jobs" below.
 
 Everything below runs on the `bnj-jobs` MCP server bundled with this plugin.
 Tool names are listed in `references/tool-surface.md`.
@@ -102,7 +104,9 @@ comes next.
 ## The sequence
 
 1. **Find the role.** `search_jobs` for keywords, location, salary, employment
-   type, workplace type or department.
+   type, workplace type or department. External jobs, if any, come after the
+   Brave New Jobs jobs; the rest of this sequence is for Brave New Jobs jobs
+   only (see "External jobs").
 2. **Read it properly.** `get_job_details` before applying. It returns the
    description, the application requirements (`fieldRequirements`), the screening
    questions, employer information and any legal documents. Show the candidate
@@ -148,21 +152,28 @@ Jobs differ in what they need, and `get_job_details` says which applies through
   candidate the application also needs the file itself, uploaded on the BNJ
   upload page. An already-uploaded CV can be reused. The application cannot be
   submitted without it.
-  1. `list_my_cvs` to see what is on their profile.
-  2. If the list is empty, `get_cv_upload_link`, show them the link, and wait
-     until they say the upload is done. Then `list_my_cvs` again.
-  3. Ask which CV to use, then `select_cv_for_application({ cv_file_id })`.
+  1. `list_my_files({ kind: "cv" })` to see what is on their profile.
+  2. If the list is empty, `get_upload_link({ kind: "cv" })`, show them the
+     link, and wait until they say the upload is done. Then list again.
+  3. Ask which CV to use, then
+     `select_file_for_application({ kind: "cv", file_id })`.
   4. If that CV has no structured data yet, read it with `get_cv_text`, turn it
      into the shape `get_cv_json_schema` returns without changing that shape, and
      attach it with `upload_cv_data({ cv_file_id, structured_cv })`. This can
      happen any time before submitting.
-- **The job accepts the CV without the file** (`"optional"`). The CV the candidate
-  shares in the chat is enough: turn it into the `get_cv_json_schema` shape and
-  attach it with `upload_cv_data({ structured_cv })`, with no `cv_file_id`. No
-  file and no upload page are needed; do not send an upload link.
+- **The job accepts the CV without the file** (`"optional"`). Ask how the
+  candidate wants to supply it:
+  1. a CV already on their profile, used as in steps 1-4 above;
+  2. a new file uploaded via `get_upload_link({ kind: "cv" })`, then as above;
+  3. their CV details (experience, education, skills) typed or pasted as text in
+     a message. Once `start_application` has opened the draft, turn that text
+     into the `get_cv_json_schema` shape and attach it with
+     `upload_cv_data({ structured_cv })`, with no `cv_file_id`.
 
-After the candidate provides a CV, ALWAYS call `list_my_cvs` to see what is
-actually on their profile. Never assume.
+  Files attached to the chat are not used.
+
+After the candidate provides a CV, ALWAYS call `list_my_files({ kind: "cv" })`
+to see what is actually on their profile. Never assume.
 
 If the CV names a different person than the candidate's account, ask them to
 confirm it is genuinely theirs before going further. Submission is refused until
@@ -174,9 +185,9 @@ Handle the cover letter before `start_application` when the job requires one
 (`fieldRequirements.cover_letter === "required"`); when it is optional, ask the
 candidate whether they want one.
 
-- **An uploaded file:** `list_my_cover_letters`; if empty,
-  `get_cover_letter_upload_link` and wait for the upload; then
-  `select_cover_letter_for_application({ cover_letter_file_id })`.
+- **An uploaded file:** `list_my_files({ kind: "cover_letter" })`; if empty,
+  `get_upload_link({ kind: "cover_letter" })` and wait for the upload; then
+  `select_file_for_application({ kind: "cover_letter", file_id })`.
 - **Written in the chat:** pass the full text as `cover_letter` on
   `start_application`, or call `update_application({ cover_letter_text })` at
   any point, including after the draft is open. Saying you will write one
@@ -204,7 +215,35 @@ candidate describe their real experience, never to judge their fit. There is no
 tool for recording an assessment. BNJ computes the employer-facing score on its
 own servers, from the candidate's own data, and a person reviews the application
 afterwards. If the candidate asks how they score, say that BNJ does the
-evaluation and that you do not assess them.
+evaluation and that you do not assess them. The one exception is external jobs
+(below), which BNJ does not evaluate.
+
+## External jobs
+
+`search_jobs` can list, after the Brave New Jobs jobs and under "External jobs",
+listings published on other job boards.
+
+- **Say they are external.** When you present them, tell the candidate plainly
+  that these are external jobs from other job boards, applied for on the job's
+  own application page through the link given.
+- **Apply through the link only.** Never call `start_application` or `save_job`
+  for an external job (both refuse it and return the link). Do not say the
+  application will appear in their Brave New Jobs applications: it will not.
+- **Read it properly.** `get_job_details` works for an external job too: it
+  returns the description, the apply link and any screening questions the job's
+  application page asks.
+- **Screening questions.** When an external job has screening questions, read
+  them for the requirements they reveal: where the candidate must live or be
+  allowed to work, a minimum number of years of experience, a licence or
+  certification, a language level, a start date or availability, a tool or skill
+  they must have. Questions marked required matter most. Tell the candidate those
+  requirements in plain words when you present the job. If their CV or what they
+  told you clearly shows they do not meet one, say so plainly; if it does not
+  say, do not guess. The candidate answers the questions on the application page
+  themselves; nothing is sent from the conversation.
+- **Help them choose.** You may explain how their CV matches, or falls short
+  of, an external job's requirements, grounded in the job text and what they
+  told you.
 
 ## Before the recap
 
@@ -261,5 +300,7 @@ succeeds.
   than retrying. In Claude Code, that is `/mcp`, then authenticate `bnj-jobs`.
 - Every tool acts only on BNJ's own data and only on the signed-in candidate's own
   records. There is no cross-user access, and no tool reaches outside BNJ.
+  External jobs are listings stored by BNJ; the only thing that leads outside is
+  the apply link the candidate opens themselves.
 - Never invent job ids, file ids or CV content. Every id comes from a prior tool
   result.

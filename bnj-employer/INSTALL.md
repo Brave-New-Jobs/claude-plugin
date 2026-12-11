@@ -1,13 +1,11 @@
 # Setting up BraveNewJobs in Claude
 
-You need a Claude **Pro, Max, Team or Enterprise** plan.
-
-There are two ways in. Try the first — it is one file and one upload. If your
-Claude does not show a **Plugins** section, use the second.
+You need a Claude **Pro, Max, Team or Enterprise** plan. Setup is one file and
+one upload.
 
 ---
 
-# The quick way — one file
+## Install the plugin
 
 1. Download **`bnj-employer.zip`**. Keep it zipped.
 2. In Claude, open **Customize** in the left sidebar.
@@ -18,61 +16,6 @@ Claude does not show a **Plugins** section, use the second.
 
 That is everything at once — the BraveNewJobs connection and both skills (hiring
 and Odoo).
-Skip to **Check it worked**.
-
-> If the upload is refused or you cannot find a Plugins tab, nothing is wrong
-> with the file — that section is not available on every plan and app version
-> yet. Use the two-step way below, which works everywhere.
-
----
-
-# The two-step way — works everywhere
-
-Two steps, about two minutes, no files to edit.
-
----
-
-## Step 1 — Connect BraveNewJobs
-
-This is what lets Claude see your jobs, applications and candidates.
-
-1. Open Claude (the desktop app or claude.ai).
-2. Go to **Settings → Connectors**.
-3. Click **Add custom connector**.
-4. Paste this address:
-
-   ```
-   https://employer-mcp.bravenewjobs.com/mcp
-   ```
-
-5. Click **Add**, then **Connect**.
-6. Sign in with your BraveNewJobs account and approve the access it asks for.
-
-You only do this once. Claude never sees your BNJ password — it receives a token
-that you can revoke at any time from the same screen.
-
-> **Team and Enterprise plans:** only an organisation Owner can add the
-> connector. Once it is added, everyone else turns it on for themselves from the
-> same Connectors screen.
-
----
-
-## Step 2 — Add the skills
-
-Two skills: **hiring** teaches Claude how to draft, publish and review on BNJ
-the way your team expects, and **Odoo** teaches it how your Odoo integration
-actually behaves, so it gives you straight answers instead of guessing.
-
-1. Download **`bnj-employer-hiring.zip`** and **`bnj-odoo-sync.zip`** (attached,
-   or from your BNJ contact). Keep them zipped — don't unzip them.
-2. In Claude, go to **Settings → Capabilities** and make sure **Code execution**
-   is on. Skills need it.
-3. Go to **Skills**.
-4. Click **+**, choose **Upload a skill**, and pick one zip file. Repeat for the
-   other.
-
-Claude uses them automatically whenever you talk about your hiring or about
-Odoo. There is nothing to switch on per conversation.
 
 ---
 
@@ -84,8 +27,8 @@ Start a new chat and ask:
 
 You should get your company's name back, when the sync last ran, and a count of
 jobs and applications not yet on the other side. If Claude says it has no such
-tool, Step 1 did not finish — reopen Connectors and check BraveNewJobs shows as
-connected.
+tool, the sign-in did not finish — open **Customize → Plugins** and check
+BraveNewJobs shows as connected.
 
 ---
 
@@ -138,12 +81,10 @@ BNJ contact can walk you through what that means for your setup.
 
 | What you see                                       | What it means                                                                                             |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| "Odoo is not connected for this company"           | Connect Odoo under **Integrations** in the BNJ dashboard. Separate from Step 1.                           |
+| "Odoo is not connected for this company"           | Connect Odoo under **Integrations** in the BNJ dashboard. Separate from the plugin sign-in.               |
 | "Integrations are not switched on"                 | Ask BNJ support to enable them for your account.                                                          |
-| Claude can see jobs but cannot import applications | The connector needs the applications permission. Disconnect and reconnect it in Step 1 to grant it.       |
-| No **Add custom connector** button                 | Your plan does not include custom connectors — Pro, Max, Team or Enterprise is required.                  |
-| No **Skills** section                              | Turn on **Code execution** under Settings → Capabilities first.                                           |
-| No **Plugins** tab, or the zip upload is refused   | Not every plan and app version has plugin upload yet. Use the two-step way — same result.                 |
+| Claude can see jobs but cannot import applications | The connection needs the applications permission. Disconnect and reconnect BraveNewJobs to grant it.      |
+| No **Plugins** tab, or the zip upload is refused   | Plugin upload is not available on every plan and app version yet. Ask your BNJ contact.                   |
 | Your company restricts what can be installed       | On Team and Enterprise an administrator can limit plugins and connectors. Ask them to allow BraveNewJobs. |
 
 Anything else: **hello-bnj@bravenewjobs.com**.

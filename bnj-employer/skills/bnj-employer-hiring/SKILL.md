@@ -1,6 +1,6 @@
 ---
 name: bnj-employer-hiring
-description: Run a company's hiring on Brave New Jobs from the conversation. Use when a recruiter, hiring manager or company owner wants to draft, edit or publish a job, see who applied and how candidates scored, add a person to a job, update the company's public profile or logo, or sync jobs and applications with Odoo. Covers confirming the company, the publish confirmation, live-change warnings, role refusals and what must still be done in the BNJ dashboard.
+description: Run a company's hiring on Brave New Jobs from the conversation. Use when a recruiter, hiring manager or company owner wants to draft, edit or publish a job, see who applied and how candidates scored, add a person to a job or import a spreadsheet of candidates, update the company's public profile or logo, sync jobs and applications with Odoo, or — for a recruitment agency — look up, add or change the agency's clients and open jobs for them. Covers confirming the company, the publish confirmation, live-change warnings, role refusals and what must still be done in the BNJ dashboard.
 ---
 
 # Hiring on Brave New Jobs
@@ -96,6 +96,33 @@ is not emailed, gets no BNJ account and has no CV attached; a CV can be added in
 the BNJ dashboard. An owner, manager or HR colleague can add people; an
 interviewer or auditor cannot.
 
+### Importing a spreadsheet
+
+An employer can bring many people in at once from a CSV or Excel file. The file
+is uploaded in the BNJ dashboard (Import candidates), never through you, and you
+only ever see a summary of it.
+
+- `get_import_draft` takes the import id the employer gives you and returns the
+  columns, at most 5 example rows, how many rows can be imported and why the rest
+  would be skipped, by row number. Explain the columns and the skipped rows, and
+  suggest which column is the name, the email and the job. Never ask for, repeat
+  or guess the rows, and never fix a value: skipped rows are corrected by the
+  employer in their file.
+- `run_import` imports them all after one yes from the employer. Without
+  `confirmed: true` it imports nothing and returns the totals. Pass
+  `mapping_version` from `get_import_draft`, and `mapping` only to change a column.
+  The people are added at the first step of each job, are not emailed and get no
+  BNJ account; people already on BNJ are reused, never changed.
+- **The lawful-basis question.** Before confirming, ask the employer this, word
+  for word: "I confirm that our company has a lawful basis to hold the personal
+  data of the people in this file and to process it on Brave New Jobs, and that we
+  have told them as the law requires." Pass `lawful_basis_confirmed: true` only
+  after an explicit yes. Never answer it yourself, and never infer it from
+  "go ahead". Without it the import is refused.
+- Afterwards, call `get_import_draft` again to report how many were added and
+  skipped. An owner, manager or HR colleague can import; an interviewer or
+  auditor cannot.
+
 When you summarise or compare candidates, stay with what the tools returned and
 present scores as BNJ's assessment against the job's criteria, not as your own
 judgement of the person.
@@ -167,6 +194,41 @@ Every sync **only creates what is missing**. Something already on the other side
 is left as it is: an edit in one system is never copied to the other, and moving
 a candidate through the pipeline in one is not mirrored in the other. Never tell
 the employer that changing something here will change it there.
+
+## Recruitment agencies
+
+Some accounts are recruitment agencies, not employers: `whoami` then says
+"Account type: recruitment agency". An agency recruits for its **clients** —
+the companies it works for. Always say "client", never "customer".
+
+- **Every job belongs to one client.** Before `create_job`, ask which client the
+  job is for and pass its name or id as `client`. If the name matches several
+  clients or none, the tool lists the choices: show them and ask. Never guess
+  between similar names.
+- Candidates only ever see the agency's name and logo, never the client's
+  (unless the client is set to show its name on its ads).
+- `list_jobs` and `list_applications` take a `client` to show one client's work.
+- Use `list_clients` and `get_client` to look clients up. `create_client`,
+  `update_client`, `set_client_status` (archive or restore) and
+  `manage_client_contact` change nothing until the user has seen exactly what
+  will be saved and agreed: call them without `confirmed`, show the result,
+  then call again with `confirmed: true`.
+- An archived client keeps its jobs and applications, but no new job can be
+  created for it until it is restored.
+- Odoo is not available to agencies.
+
+Agency roles: the **Owner** and **Manager** see and manage every client and job;
+an **Account Manager** sees the clients assigned to them and their jobs (plus
+jobs assigned to them directly), and can create clients and jobs; a
+**Recruiter** works only on the jobs assigned to them and has no client tools.
+Something outside a person's clients or jobs answers "not found" — say so, and
+do not suggest it exists.
+
+Done in the BNJ dashboard for agencies:
+
+- sending candidates to a client or recording a submission
+- fee agreements, fees and placements billing
+- changing a client's logo, deleting a client, or choosing a client's account managers
 
 ## Roles and refusals
 
