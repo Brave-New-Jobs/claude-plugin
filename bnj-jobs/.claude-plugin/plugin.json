@@ -9,6 +9,9 @@
   },
   "homepage": "https://www.bravenewjobs.com",
   "privacyPolicyUrl": "https://jobs.bravenewjobs.com/privacy",
+  "termsOfServiceUrl": "https://jobs.bravenewjobs.com/terms",
+  "supportUrl": "https://jobs.bravenewjobs.com/support",
+  "documentationUrl": "https://github.com/Brave-New-Jobs/claude-plugin/tree/main/bnj-jobs#readme",
   "keywords": ["jobs", "job-search", "apply", "careers", "mcp"],
   "repository": "https://github.com/Brave-New-Jobs/claude-plugin",
   "license": "Apache-2.0"
